@@ -1,0 +1,436 @@
+/* ==========================================================================
+   AUSTIN: a roadside show bill. Every container is a sign.
+   1 Fonts  2 Tokens  3 Base  4 Hero  5 Show bill  6 Dock  7 Day head
+   8 Program  9 Walks & choices  10 Facts, tickets, folds  11 Trip & plan
+   12 Sizes (iPhone Duo closed, tablet, desktop)  13 Motion  14 Print
+   ========================================================================== */
+
+/* 1 ---------------------------------------------------------------- fonts */
+@font-face { font-family: "Aus Slab"; src: url(../assets/fonts/slab.woff2) format("woff2"); font-weight: 900; font-display: swap; }
+@font-face { font-family: "Aus Gothic"; src: url(../assets/fonts/gothic.woff2) format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Aus Brush"; src: url(../assets/fonts/brush.woff2) format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Aus Sans"; src: url(../assets/fonts/archivo.woff2) format("woff2"); font-weight: 400 900; font-stretch: 62% 125%; font-display: swap; }
+
+/* 2 --------------------------------------------------------------- tokens */
+:root {
+  --cream: #FBEFDE; --cream-2: #F5E4CB; --navy: #063366; --red: #C5160E;
+  --olive: #504A1C; --pink: #F38E8C; --mustard: #ECA818; --ink: #25221C; --ink-2: #554D40;
+  --slab: "Aus Slab", Rockwell, Georgia, serif;          /* big words: AUSTIN, weekdays, section titles */
+  --goth: "Aus Gothic", Impact, "Arial Narrow", sans-serif; /* names, times, labels: always capitals */
+  --brush: "Aus Brush", "Marker Felt", cursive;          /* accents, on signs only */
+  --sans: "Aus Sans", "Helvetica Neue", Arial, sans-serif;  /* everything you read */
+  --t-body: 1.0625rem; --t-small: .9375rem; --t-label: .875rem;
+  --gut: 18px; --col: 640px; --dock: 66px;
+  --safe-t: env(safe-area-inset-top, 0px); --safe-b: env(safe-area-inset-bottom, 0px);
+  --safe-l: env(safe-area-inset-left, 0px); --safe-r: env(safe-area-inset-right, 0px);
+  /* iPhone Duo keeps its clock in a rail down the right side. Other phones have equal insets, so this is 0. */
+  --rail: max(0px, var(--safe-r) - var(--safe-l));
+  --paper: url(../assets/paper.webp); --paper-flat: #F7EBD9; /* the paper's average colour */
+  /* sign shapes */
+  --concave: polygon(0 0, 12% min(4%, 12px), 25% min(6.5%, 19px), 38% min(8%, 23px), 50% min(8.5%, 25px), 62% min(8%, 23px), 75% min(6.5%, 19px), 88% min(4%, 12px), 100% 0, 98.8% 17%, 98% 34%, 97.7% 50%, 98% 66%, 98.8% 83%, 100% 100%, 88% calc(100% - min(4%, 12px)), 75% calc(100% - min(6.5%, 19px)), 62% calc(100% - min(8%, 23px)), 50% calc(100% - min(8.5%, 25px)), 38% calc(100% - min(8%, 23px)), 25% calc(100% - min(6.5%, 19px)), 12% calc(100% - min(4%, 12px)), 0 100%, 1.2% 83%, 2% 66%, 2.3% 50%, 2% 34%, 1.2% 17%);
+  /* patterns */
+  --stripe: repeating-linear-gradient(-45deg, var(--red) 0 22px, var(--pink) 22px 44px);
+  --plaid-s: repeating-linear-gradient(90deg, transparent 0 13px, var(--mustard) 13px 16px), repeating-linear-gradient(0deg, transparent 0 13px, var(--mustard) 13px 16px), linear-gradient(var(--olive), var(--olive));
+  --plaid: repeating-linear-gradient(90deg, transparent 0 34px, var(--mustard) 34px 40px, transparent 40px 46px), repeating-linear-gradient(0deg, transparent 0 34px, var(--mustard) 34px 40px, transparent 40px 46px), linear-gradient(var(--olive), var(--olive));
+}
+.d-mon { --d: var(--navy); --on: var(--cream); }
+.d-tue { --d: var(--mustard); --on: var(--navy); }
+.d-wed { --d: var(--olive); --on: var(--cream); }
+.d-thu { --d: var(--red); --on: var(--cream); }
+.d-fri { --d: var(--pink); --on: var(--navy); }
+.d-sat { --d: var(--cream); --on: var(--navy); }
+
+/* 3 ----------------------------------------------------------------- base */
+html { -webkit-text-size-adjust: 100%; background: var(--paper-flat); }
+body { margin: 0; }
+/* the paper is its own layer and runs past every edge, so it also sits behind the
+   status bar and shows when the page is pulled past its ends */
+body::before { content: ""; position: fixed; z-index: -1; inset: -240px 0; background: var(--paper) 0 0 / 300px var(--cream); will-change: transform; pointer-events: none; }
+#aus-agenda { color: var(--ink); font: 500 var(--t-body)/1.45 var(--sans); font-stretch: 92%; min-height: 100vh; padding: var(--safe-t) var(--safe-r) calc(var(--safe-b) + var(--dock) + 28px) var(--safe-l); -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent; overflow-x: clip; }
+#aus-agenda { box-sizing: border-box; }
+#aus-agenda:has(> .ax-dock.is-tucked) { padding-bottom: var(--safe-b); }
+#aus-agenda *, #aus-agenda *::before, #aus-agenda *::after { box-sizing: border-box; }
+:where(#aus-agenda) :where(h1,h2,h3,h4,p,ol,ul,dl,dd,i) { margin: 0; padding: 0; font-style: normal; font-weight: inherit; }
+:where(#aus-agenda) :where(ol,ul) { list-style: none; }
+:where(#aus-agenda) :where(a) { color: inherit; }
+:where(#aus-agenda) :where(button) { font: inherit; font-stretch: inherit; color: inherit; background: none; border: 0; padding: 0; border-radius: 0; cursor: pointer; text-align: left; }
+#aus-agenda :focus-visible { outline: 3px solid var(--red); outline-offset: 3px; }
+#aus-agenda .ax-view:focus, #aus-agenda section:focus { outline: none; }
+#aus-agenda [hidden], .ax-view.is-off { display: none; }
+#aus-agenda svg { fill: currentColor; }
+.ax-col { width: 100%; max-width: calc(var(--col) + 2 * var(--gut)); margin-inline: auto; padding-inline: var(--gut); }
+.ax-glyph { width: 1.1em; height: 1.1em; flex: none; }
+.ax-star { width: .8em; height: .8em; flex: none; }
+.ax-arrow { width: 1.5em; height: .7em; flex: none; transition: transform .2s ease-out; }
+.ax-hint { font-size: var(--t-small); color: var(--ink-2); }
+.ax-slab { display: block; font: 900 calc(100cqw / var(--w))/.8 var(--slab); white-space: nowrap; letter-spacing: .03em; color: var(--navy); }
+.ax-h { font: 900 1.85rem/.98 var(--slab); letter-spacing: .025em; text-transform: uppercase; color: var(--navy); text-wrap: balance; }
+.ax-link { display: inline-flex; align-items: center; gap: 9px; min-height: 44px; font: 400 1rem/1 var(--goth); letter-spacing: .025em; text-transform: uppercase; text-decoration: none; color: var(--navy); }
+.ax-link .ax-arrow { color: var(--red); }
+.ax-link:hover { color: var(--red); } .ax-link:hover .ax-arrow { transform: translateX(4px); }
+.ax-links { display: flex; flex-wrap: wrap; column-gap: 22px; }
+.ax-tel { display: inline-flex; align-items: center; min-height: 44px; margin-block: -11px; color: var(--navy); font-weight: 800; }
+
+/* 4 ----------------------------------------------------------------- hero */
+.ax-hero { max-width: 1100px; margin: 0 auto; padding-top: 34px; overflow: clip; }
+.ax-hero__stage { position: relative; container-type: inline-size; }
+.ax-hero__art { display: block; width: calc(100% + var(--rail)); max-width: none; height: auto; aspect-ratio: 2000 / 667; }
+/* phones: AUSTIN spans the page; TEXAS and the dates sit left of Big Tex, above the plane */
+.ax-mark { position: relative; z-index: 1; margin-inline: var(--gut); container-type: inline-size; height: calc((100cqw - 2 * var(--gut)) * .335); }
+.ax-mark__texas { position: absolute; left: -1%; top: 53%; width: 47cqw; padding: 3.2cqw 0 3cqw; text-align: center; color: var(--cream); background: var(--red); clip-path: var(--concave); transform: rotate(-4deg); font: 400 11.6cqw/1 var(--brush); text-transform: uppercase; letter-spacing: .02em; }
+.ax-mark__texas i { display: block; transform: skewX(-7deg); }
+.ax-mark__date { position: absolute; left: 1%; top: 113%; width: 45cqw; text-align: center; font: 400 5.9cqw/1 var(--goth); text-transform: uppercase; color: var(--navy); letter-spacing: .02em; white-space: nowrap; }
+
+/* 5 ------------------------------------------------------------ show bill */
+/* A pasted-up collage. Positions and sizes are in cqw, so it scales as one
+   piece: --x --y --w --h place a sign, --r tilts it. */
+.ax-hero { position: relative; z-index: 2; pointer-events: none; }
+/* the plane and the collage run on under the Duo's clock rail; AUSTIN stays clear of it */
+.ax-hero, .ax-hero__stage { overflow: visible; }
+.ax-bill { width: calc(100% + var(--rail)); }
+.ax-bill { position: relative; z-index: 1; padding-bottom: 24px; max-width: 1100px; margin: -1.5cqw auto 0; container-type: inline-size; }
+.ax-bill__stage { position: relative; height: 182cqw; }
+.ax-bill li, .ax-cut, .ax-bill__star { position: absolute; left: var(--x); top: var(--y); width: var(--w); height: var(--h, auto); transform: rotate(var(--r, 0deg)); }
+.ax-bill__sign { position: relative; isolation: isolate; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.1cqw; padding: 0 3cqw; text-align: center; text-decoration: none; color: var(--on); transition: transform .18s ease-out; }
+.ax-bill__sign::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--d); }
+.ax-bill__day { font: 400 max(14px, 4cqw)/1 var(--goth); text-transform: uppercase; letter-spacing: .03em; }
+.ax-bill__sign b { font: 400 6.9cqw/1.02 var(--goth); text-transform: uppercase; text-wrap: balance; }
+.ax-bill__key { font-weight: 700; font-stretch: 82%; font-size: max(13px, 3.3cqw); line-height: 1.15; text-wrap: balance; }
+.ax-bill__go { width: 7cqw; height: 3.2cqw; }
+.ax-bill .d-mon { --x: 1cqw; --y: 0cqw; --w: 51cqw; --h: 37cqw; --r: -4deg; z-index: 3;  }
+.ax-bill .d-tue { --x: 49.5cqw; --y: 8cqw; --w: 49cqw; --h: 35cqw; --r: 3deg; z-index: 2;  }
+.ax-bill .d-wed { --x: 0.5cqw; --y: 53cqw; --w: 52cqw; --h: 34cqw; --r: -3deg; z-index: 5;  }
+.ax-bill .d-thu { --x: 43cqw; --y: 39cqw; --w: 61cqw; --h: 61cqw; --r: 3deg; z-index: 6;  }
+.ax-bill .d-fri { --x: 44cqw; --y: 114cqw; --w: 54cqw; --h: 37cqw; --r: -3deg; z-index: 8;  }
+.ax-bill .d-sat { --x: 5cqw; --y: 143.5cqw; --w: 54cqw; --h: 35cqw; --r: 3deg; z-index: 9;  }
+.ax-cut { display: block; pointer-events: none; }
+.ax-cut--silos { --x: 3cqw; --y: 33.5cqw; --w: 45cqw; --r: -3deg; z-index: 4; }
+.ax-cut--bucees { --x: 9cqw; --y: 85cqw; --w: 34cqw; --r: -5deg; z-index: 7;  }
+.ax-cut--cow { --x: 37.5cqw; --y: 96cqw; --w: 73cqw; --r: -2deg; z-index: 7; clip-path: inset(0 0 52% 0); }
+.ax-cut--flag { --x: 3cqw; --y: 115cqw; --w: 42cqw; --r: -3deg; z-index: 7;  }
+.ax-bill__star { --h: var(--w); color: var(--navy); }
+.ax-bill__star.s1 { --x: 91cqw; --y: 2cqw; --w: 6cqw; --r: 12deg; color: var(--red); }
+.ax-bill__star.s2 { --x: 2cqw; --y: 93cqw; --w: 5cqw; --r: -14deg;  }
+.ax-bill__star.s3 { --x: 68cqw; --y: 156cqw; --w: 13cqw; --r: 10deg; color: var(--mustard); }
+.ax-bill__star.s4 { --x: 86cqw; --y: 153cqw; --w: 7cqw; --r: -8deg; color: var(--red); }
+/* the six shapes */
+.ax-bill .d-mon a, .ax-bill .d-mon a::before, .ax-bill .d-thu a { border-radius: 50%; }
+.ax-bill .d-tue a::before { clip-path: polygon(0 5%, 100% 0, 97% 100%, 3% 94%); }
+.ax-bill .d-wed a::before { background: var(--plaid-s); }
+.ax-bill .d-wed a::after { content: ""; position: absolute; inset: 14px; z-index: -1; background: var(--olive); }
+.ax-bill .d-thu a::before { display: none; }
+/* only the red shape is tappable, not the see-through corners over its neighbours */
+.ax-bill .d-thu, .ax-bill .d-thu a, .ax-bill .d-thu .ax-burst { pointer-events: none; }
+.ax-bill .d-thu a > :not(svg), .ax-bill .d-thu .ax-burst * { pointer-events: auto; }
+.ax-bill .d-thu .ax-burst { position: absolute; z-index: -1; inset: 0; width: 100%; height: 100%; color: var(--red); }
+.ax-bill .d-thu b { max-width: 5em; } .ax-bill .d-wed b { max-width: 6em; } .ax-bill .d-thu .ax-bill__key { max-width: 8em; }
+.ax-bill .d-fri a::before { clip-path: var(--concave); }
+.ax-bill .d-sat a::before { background: var(--cream); border: 3px solid var(--navy); }
+.ax-bill :is(.d-mon, .d-thu, .d-sat) b { font-family: var(--brush); line-height: .98; transform: skewX(-6deg); }
+.ax-bill a:hover { transform: scale(1.04) rotate(2deg); }
+.ax-bill a:active { transform: scale(.96); }
+/* each piece is slapped down in turn */
+.ax-bill__stage > :is(ol > li, img), .ax-bill li { animation: ax-paste .34s cubic-bezier(.2,1.3,.5,1) backwards; }
+.ax-bill .d-tue { animation-delay: .06s; } .ax-bill .d-wed { animation-delay: .12s; } .ax-bill .d-thu { animation-delay: .18s; } .ax-bill .d-fri { animation-delay: .24s; } .ax-bill .d-sat { animation-delay: .3s; }
+@keyframes ax-paste { from { transform: rotate(calc(var(--r, 0deg) + 9deg)) scale(1.16); } }
+
+/* 6 ----------------------------------------------------------------- dock */
+.ax-dock { position: fixed; z-index: 40; left: 0; right: 0; bottom: 0; padding: 0 var(--safe-r) var(--safe-b) var(--safe-l); background: var(--cream-2); }
+.ax-dock { transition: transform .25s ease-out, visibility 0s; }
+.ax-dock.is-tucked { transform: translateY(130%); visibility: hidden; transition: transform .25s ease-in, visibility 0s .25s; }
+.ax-dock > div { display: flex; justify-content: center; max-width: 560px; height: var(--dock); margin: 0 auto; padding-inline: 3px; }
+.ax-dock__a { flex: 1; min-width: 44px; display: grid; place-items: center; text-decoration: none; color: var(--on); }
+.ax-dock__sign { position: relative; isolation: isolate; width: 44px; height: 42px; display: flex; flex-direction: column; align-items: center; justify-content: center; font: 400 .9375rem/1.02 var(--goth); text-transform: uppercase; transition: transform .2s cubic-bezier(.3,1.5,.6,1); }
+.ax-dock__sign::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--d); }
+[data-day="home"] .ax-dock__sign { color: var(--red); } [data-day="home"] .ax-dock__sign::before { display: none; }
+[data-day="home"] .ax-star { width: 34px; height: 34px; }
+.d-mon .ax-dock__sign::before { border-radius: 50%; inset: -1px -2px; }
+.d-tue .ax-dock__sign::before { clip-path: polygon(0 8%, 78% 8%, 100% 50%, 78% 92%, 0 92%); inset: -2px -3px -2px 0; }
+.d-tue .ax-dock__sign { padding-right: 6px; }
+.d-thu .ax-dock__sign::before { display: none; }
+.ax-dock .ax-burst { position: absolute; z-index: -1; inset: -13px -12px; width: 68px; height: 68px; color: var(--red); }
+.d-thu .ax-dock__sign { font-size: .8125rem; }
+.d-fri .ax-dock__sign::before { clip-path: var(--concave); inset: -3px; }
+.d-sat .ax-dock__sign::before { border: 2.5px solid var(--navy); }
+/* the current sign swings up over the edge and gains a red base line */
+.ax-dock__a.is-on .ax-dock__sign { transform: translateY(-13px) rotate(-5deg) scale(1.2); }
+.ax-dock__a.is-on { box-shadow: inset 0 -6px 0 var(--red); }
+#aus-agenda .ax-dock__a:focus-visible { outline-offset: -4px; }
+
+/* 7 ------------------------------------------------------------- day head */
+.ax-day__head { container-type: inline-size; padding-top: 34px; }
+.ax-tiles { display: grid; grid-template-columns: 38% 1fr; gap: 8px; margin-top: 14px; }
+.ax-tiles > span { min-height: 124px; display: grid; place-items: center; }
+.ax-tiles__pat { background: var(--stripe); overflow: clip; }
+.d-mon .ax-tiles__pat { background: repeating-linear-gradient(90deg, var(--red) 0 16px, var(--cream) 16px 32px); }
+.d-wed .ax-tiles__pat { background: var(--plaid); }
+.d-thu .ax-tiles__pat { background: var(--navy); }
+.d-fri .ax-tiles__pat { background: repeating-linear-gradient(-45deg, var(--navy) 0 22px, var(--cream) 22px 44px); }
+.d-sat .ax-tiles__pat { background: conic-gradient(from 135deg at 50% 38%, var(--cream) 0 90deg, var(--red) 0); }
+.ax-tiles__sign { position: relative; isolation: isolate; width: 104px; height: 84px; display: flex; flex-direction: column; align-items: center; justify-content: center; color: var(--on); transform: rotate(-6deg); text-transform: uppercase; }
+.ax-tiles__sign::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--d); border-radius: 50%; }
+.ax-tiles__sign i { font: 400 1.15rem/1 var(--brush); } .ax-tiles__sign b { font: 400 2.5rem/1 var(--goth); }
+.d-tue .ax-tiles__sign::before, .d-fri .ax-tiles__sign::before { border-radius: 0; clip-path: var(--concave); }
+.d-wed .ax-tiles__sign::before { border-radius: 0; background: var(--cream); } .d-wed .ax-tiles__sign { color: var(--navy); }
+.d-thu .ax-tiles__sign::before { display: none; }
+.d-thu .ax-tiles__sign .ax-burst { position: absolute; z-index: -1; width: 164px; height: 164px; left: -30px; top: -40px; color: var(--red); }
+.d-sat .ax-tiles__sign::before { background: var(--navy); } .d-sat .ax-tiles__sign { color: var(--cream); }
+.ax-tiles__title { padding: 14px 16px; background: var(--d); color: var(--on); font: 400 clamp(1.75rem, 8cqw, 2.9rem)/1.04 var(--goth); text-transform: uppercase; text-wrap: balance; }
+.ax-tiles > .ax-tiles__title { place-items: center start; }
+.d-sat .ax-tiles__title { border: 3px solid var(--navy); }
+.ax-place { margin-top: 20px; font: 400 1.0625rem/1.25 var(--goth); letter-spacing: .025em; text-transform: uppercase; color: var(--red); }
+.ax-intro { font-size: 1.1875rem; line-height: 1.42; margin: 6px 0 16px; text-wrap: pretty; }
+.ax-lines { display: grid; gap: 7px; }
+.ax-lines > div { display: grid; grid-template-columns: 138px 1fr; gap: 12px; align-items: baseline; }
+.ax-lines dt { font: 400 1rem/1.25 var(--goth); letter-spacing: .025em; text-transform: uppercase; color: var(--navy); }
+.ax-lines dd { font-weight: 700; font-stretch: 88%; line-height: 1.3; }
+
+/* 8 -------------------------------------------------------------- program */
+.ax-part { margin: 46px 0 14px -6px; display: flex; }
+.ax-part h3 { padding: 13px 30px 12px; font: 400 1.6rem/1 var(--brush); text-transform: uppercase; color: var(--cream); background: var(--navy); border-radius: 50%; transform: rotate(-3deg); }
+.ax-stop__when { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.ax-time { font: 400 1.3rem/1 var(--goth); letter-spacing: .01em; text-transform: uppercase; color: var(--red); white-space: nowrap; }
+.ax-time small { font-size: .78em; } .ax-time em { font-style: normal; font-size: .78em; margin-left: 5px; }
+.ax-kind { display: inline-flex; align-items: center; gap: 6px; font-size: var(--t-label); font-weight: 700; font-stretch: 82%; color: var(--navy); }
+.ax-stop h4 { font: 400 1.85rem/1.06 var(--goth); text-transform: uppercase; color: var(--navy); text-wrap: balance; }
+.ax-desc { text-wrap: pretty; }
+.ax-at { font-size: var(--t-small); color: var(--ink-2); margin-top: 2px; }
+.ax-why { font-weight: 700; margin-top: 4px; }
+.ax-tags { margin-top: 8px; }
+/* PLACE: the full entry */
+.is-place { padding: 18px 0; }
+.is-place h4 { margin: 6px 0 4px; }
+/* PLAIN: arriving, resting, routine */
+.is-plain { padding: 13px 0; }
+.is-plain h4 { font-size: 1.25rem; line-height: 1.15; margin-top: 5px; }
+.k-wake .ax-kind { display: none; }
+/* ROAD: an arrow sign pointing on to the next place */
+.is-road { margin: 12px 0; }
+.is-road .ax-stop__sign { padding: 12px 46px 13px 16px; color: var(--cream); background: var(--navy); clip-path: polygon(0 0, calc(100% - 34px) 0, 100% 50%, calc(100% - 34px) 100%, 0 100%); }
+.is-road h4 { font-size: 1.3rem; line-height: 1.15; letter-spacing: .01em; color: var(--cream); margin-top: 6px; }
+.is-road .ax-time { color: var(--mustard); font-size: 1.15rem; } .is-road .ax-kind { color: var(--cream); }
+.is-road .ax-desc { font-size: var(--t-small); }
+.is-road .ax-stop__more { padding-left: 16px; }
+/* BOOKED: red concave sign */
+.is-booked { margin: 20px -6px; }
+.is-booked .ax-stop__sign { padding: 40px 30px 36px; color: var(--cream); background: var(--red); clip-path: var(--concave); }
+#aus-agenda .is-booked :is(h4, .ax-time, .ax-kind, .ax-at, .ax-sky, .ax-sky i, .ax-fold__btn, .ax-arrow, dt, .ax-tel, .ax-link) { color: var(--cream); }
+.is-booked h4 { font-size: 2.35rem; margin: 9px 0 5px; }
+/* HOLD: a time that cannot slip */
+.is-hold { margin: 16px 0; padding: 9px; background: var(--stripe); }
+.is-hold .ax-stop__sign { padding: 14px 16px 15px; background: var(--cream); }
+.is-hold h4 { color: var(--red); }
+.ax-hold { margin-top: 9px; font: 400 1.2rem/1 var(--brush); text-transform: uppercase; color: var(--navy); }
+/* BURST: midnight */
+.is-burst { margin: 20px 0; }
+.is-burst .ax-stop__sign { position: relative; isolation: isolate; overflow: clip; min-height: 340px; padding: 100px 20px 90px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; background: var(--navy); color: var(--cream); }
+.is-burst .ax-burst { position: absolute; z-index: -1; left: 50%; top: 50%; width: 430px; height: 430px; margin: -215px 0 0 -215px; color: var(--red); }
+#aus-agenda .is-burst :is(.ax-time, .ax-kind) { color: var(--cream); } .is-burst .ax-kind { display: none; }
+.is-burst h4 { max-width: 6.2em; margin: 8px 0; font: 400 2.5rem/.98 var(--brush); text-transform: uppercase; color: var(--cream); transform: rotate(-4deg); }
+
+.ax-sky { display: flex; gap: 9px; margin-top: 9px; font-size: var(--t-small); line-height: 1.35; color: var(--olive); }
+.ax-sky b { font-weight: 800; font-stretch: 88%; } .ax-sky i { color: var(--ink-2); } .ax-sky i::before { content: ". "; }
+.ax-sky svg { width: 1.25em; height: 1.25em; }
+.ax-sky--check b { text-decoration: underline dashed 1.5px; text-underline-offset: 3px; }
+.ax-tag { display: inline-flex; align-items: center; gap: 8px; font: 400 1.2rem/1 var(--brush); letter-spacing: .02em; text-transform: uppercase; color: var(--red); }
+.is-booked .ax-tag { color: var(--cream); }
+
+/* 9 ----------------------------------------------------- walks and choices */
+.ax-route { position: relative; margin: 26px 0 14px; padding: 20px 20px 12px; background: var(--cream-2); }
+.ax-route__top { text-transform: uppercase; letter-spacing: .02em; display: flex; align-items: center; justify-content: space-between; gap: 10px; font: 400 1.05rem/1 var(--goth); color: var(--red); }
+.ax-route__top span { padding: 8px 26px 8px 11px; margin-left: -20px; color: var(--navy); background: var(--mustard); clip-path: polygon(0 0, calc(100% - 15px) 0, 100% 50%, calc(100% - 15px) 100%, 0 100%); }
+.ax-route h4 { margin: 14px 0 6px; font: 400 2rem/1.04 var(--goth); text-transform: uppercase; color: var(--navy); }
+.ax-route__nums { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 14px; font-size: var(--t-small); color: var(--ink-2); }
+.ax-route__nums strong { font: 400 1.35rem/1.1 var(--goth); text-transform: uppercase; color: var(--red); }
+.ax-route__path { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; margin: 8px 0 6px; font-weight: 700; font-stretch: 86%; line-height: 1.4; }
+.ax-route__path span { display: inline-flex; align-items: center; gap: 8px; }
+.ax-route__path .ax-arrow { color: var(--red); }
+.ax-stops li { position: relative; padding-left: 30px; }
+.ax-stops li::before { content: ""; position: absolute; left: 2px; bottom: 13px; width: 18px; height: 18px; background: var(--red); clip-path: polygon(50% 0, 62% 36%, 100% 36%, 69% 58%, 81% 96%, 50% 73%, 19% 96%, 31% 58%, 0 36%, 38% 36%); }
+.ax-stops i { display: block; font-size: var(--t-label); color: var(--ink-2); line-height: 1; }
+.ax-stops a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; color: var(--navy); text-decoration: none; }
+
+/* a fork in the road: two signs pointing opposite ways */
+.ax-choice { margin: 28px 0 10px; text-align: center; }
+.ax-choice__label { font: 400 1.25rem/1 var(--brush); text-transform: uppercase; color: var(--red); }
+.ax-choice h4 { margin: 7px 0 5px; font: 400 2rem/1.04 var(--goth); text-transform: uppercase; text-wrap: balance; color: var(--navy); }
+.ax-choice__opts { position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 16px -6px 0; padding-bottom: 20px; }
+.ax-choice__opts::before { content: ""; position: absolute; z-index: -1; left: 50%; top: -8px; bottom: 0; width: 12px; margin-left: -6px; background: var(--navy); }
+#aus-agenda .ax-choice { isolation: isolate; }
+#aus-agenda .ax-opt { position: relative; isolation: isolate; display: flex; flex-direction: column; justify-content: center; gap: 4px; min-height: 124px; padding: 14px 12px 14px 32px; text-align: center; color: var(--navy); font-size: var(--t-small); line-height: 1.22; transition: transform .2s ease-out; }
+#aus-agenda .ax-opt:last-child { padding: 14px 32px 14px 12px; }
+.ax-opt { --shape: polygon(26px 0, 100% 0, 100% 100%, 26px 100%, 0 50%); }
+.ax-opt:last-child { --shape: polygon(0 0, calc(100% - 26px) 0, 100% 50%, calc(100% - 26px) 100%, 0 100%); }
+#aus-agenda .ax-opt::before { content: ""; position: absolute; inset: 0; z-index: -1; background: #EBD5B4; clip-path: var(--shape); }
+.ax-opt b { font: 400 1.35rem/1.08 var(--goth); text-transform: uppercase; text-wrap: balance; }
+.ax-opt__tag { font-weight: 700; font-stretch: 84%; font-size: var(--t-label); }
+#aus-agenda .ax-opt[aria-pressed="true"] { color: var(--cream); }
+#aus-agenda .ax-opt[aria-pressed="true"]::before { background: var(--red); }
+.ax-opt[aria-pressed="true"] .ax-opt__tag::before { content: "★ "; }
+#aus-agenda .ax-opt[aria-pressed="true"]:first-child { transform: rotate(-2deg); } #aus-agenda .ax-opt[aria-pressed="true"]:last-child { transform: rotate(2deg); }
+.ax-choice__facts { text-align: left; }
+.ax-choice__facts .ax-hint { text-align: center; }
+.ax-slot.is-new { animation: ax-in .28s ease-out; }
+@keyframes ax-in { from { opacity: 0; transform: translateY(-8px); } }
+
+/* 10 ------------------------------------------------ facts, tickets, folds */
+.ax-fold__btn { display: inline-flex; align-items: center; gap: 11px; min-height: 44px; }
+#aus-agenda .ax-fold__btn { font: 400 1rem/1.1 var(--goth); letter-spacing: .025em; text-transform: uppercase; color: var(--red); }
+.ax-turn { width: 27px; height: 13px; transform: rotate(90deg); }
+.ax-fold__btn[aria-expanded="true"] .ax-turn { transform: rotate(-90deg); }
+.ax-fold__clip { display: grid; grid-template-rows: 0fr; visibility: hidden; transition: grid-template-rows .24s ease, visibility 0s .24s; }
+.ax-fold__in { min-height: 0; overflow: hidden; }
+.ax-fold__btn[aria-expanded="true"] + .ax-fold__clip { grid-template-rows: 1fr; visibility: visible; transition: grid-template-rows .24s ease; }
+.ax-facts > div { display: grid; grid-template-columns: 104px 1fr; gap: 12px; align-items: baseline; padding: 6px 0; }
+.ax-facts dt { font-weight: 800; font-stretch: 84%; font-size: var(--t-small); color: var(--navy); line-height: 1.3; }
+.ax-facts dd { line-height: 1.4; }
+.ax-facts--alert, .ax-facts--order { margin-top: 14px; padding: 10px 16px; background: var(--pink); }
+.ax-facts--order { background: var(--cream-2); }
+.ax-ticket { margin: 14px 0 6px; background: var(--navy); color: var(--cream); -webkit-mask: radial-gradient(circle 11px at 0 50%, transparent 98%, #000) left / 51% 100% no-repeat, radial-gradient(circle 11px at 100% 50%, transparent 98%, #000) right / 51% 100% no-repeat; mask: radial-gradient(circle 11px at 0 50%, transparent 98%, #000) left / 51% 100% no-repeat, radial-gradient(circle 11px at 100% 50%, transparent 98%, #000) right / 51% 100% no-repeat; padding: 14px 22px; }
+.ax-ticket__top { display: flex; justify-content: space-between; align-items: baseline; font-size: var(--t-small); } .ax-ticket__top b { font: 400 1.3rem/1 var(--goth); color: var(--mustard); }
+.ax-ticket__route { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; padding: 8px 0; }
+.ax-ticket__route > svg { width: 28px; height: 28px; transform: rotate(90deg); color: var(--mustard); }
+.ax-ticket__end { display: grid; line-height: 1.25; font-size: var(--t-small); } .ax-ticket__end:last-child { text-align: right; }
+.ax-ticket__end strong { font: 900 2.6rem/1 var(--slab); } .ax-ticket__end b { font-weight: 600; } .ax-ticket__end time { font-weight: 800; white-space: nowrap; }
+.ax-ticket__date { font-size: var(--t-small); }
+
+.ax-remember { margin-top: 38px; }
+.ax-remember h3 { margin-bottom: 8px; }
+.ax-late { margin-top: 22px; padding: 4px 16px; background: var(--mustard); }
+#aus-agenda .ax-late .ax-fold__btn { width: 100%; justify-content: space-between; min-height: 60px; font-size: 1.45rem; color: var(--navy); }
+.ax-drop { counter-reset: d; padding: 6px 0; }
+.ax-drop li { counter-increment: d; position: relative; padding: 5px 0 5px 34px; line-height: 1.38; }
+.ax-drop li::before { content: counter(d); position: absolute; left: 0; top: 4px; font: 400 1.4rem/1.1 var(--goth); color: var(--navy); }
+.ax-protect { padding: 8px 0 16px; } .ax-protect b { font-weight: 800; }
+.ax-total { display: grid; grid-template-columns: 1fr auto; align-items: end; gap: 6px 16px; margin-top: 12px; padding: 20px 20px 18px; background: var(--navy); color: var(--cream); }
+.ax-total h3 { font: 400 1.85rem/1 var(--goth); text-transform: uppercase; }
+.ax-total__mi { text-align: right; font-size: var(--t-small); line-height: 1.2; } .ax-total__mi strong { display: block; font: 400 2.1rem/1 var(--goth); text-transform: uppercase; color: var(--mustard); }
+.ax-total__picks { grid-column: 1 / -1; font-size: var(--t-small); }
+#aus-agenda .ax-next { display: block; margin: 12px 0 10px; padding: 20px 64px 21px 20px; min-height: 84px; text-decoration: none; color: var(--on); background: var(--d); clip-path: polygon(0 0, calc(100% - 46px) 0, 100% 50%, calc(100% - 46px) 100%, 0 100%); }
+#aus-agenda .ax-next.d-sat { color: var(--cream); background: var(--navy); }
+.ax-next span { font: 400 1.05rem/1 var(--goth); text-transform: uppercase; } .ax-next b { display: block; margin-top: 5px; font: 400 1.75rem/1.05 var(--goth); text-transform: uppercase; }
+
+
+/* 11 ------------------------------------------------------- trip and plan */
+.ax-h { margin-bottom: 18px; }
+
+/* eyebrows and tags are hand-painted; small labels stay in the gothic */
+#aus-agenda :is(.ax-place, .ax-choice__label, .ax-route__top span, .ax-next span, .ax-tag, .ax-hold) { font-family: var(--brush); font-weight: 400; font-stretch: normal; line-height: 1.15; letter-spacing: .02em; text-transform: uppercase; }
+.ax-place { font-size: 1.2rem; } .ax-route__top span { font-size: 1.2rem; }
+#aus-agenda .ax-next span { font-size: 1.25rem; }
+#aus-agenda :is(.ax-kind, .ax-lines dt, .ax-facts dt, .ax-opt__tag, .ax-sky b, .ax-total__picks b, .ax-protect b) { font: 400 1rem/1.3 var(--goth); letter-spacing: .03em; text-transform: uppercase; }
+.ax-total__picks b, .ax-protect b { margin-right: 4px; } .ax-sky--check b { text-decoration: none; }
+
+/* 12 --------------------------------------------------------------- sizes */
+@media (max-width: 374px) {
+  :root { --gut: 13px; }
+ 
+  .ax-bill .ax-bill__key { max-width: 8em; } .ax-bill__go { display: none; } .ax-bill .d-wed a::after { inset: 9px; } .ax-opt b { hyphens: none; }
+  .ax-opt b { font-size: 1.05rem; } #aus-agenda .ax-opt:first-child { padding-inline: 24px 6px; } #aus-agenda .ax-opt:last-child { padding-inline: 6px 24px; }
+  .ax-facts > div { grid-template-columns: 84px 1fr; } .ax-dock__sign { width: 40px; }
+  .is-booked .ax-stop__sign { padding-inline: 22px; } .ax-tiles__sign { width: 92px; }
+}
+/* IPHONE DUO. Sizes in CSS px, from WebKit's Safari 27.1 notes:
+     closed, upright    382 × 580 in Safari, up to 466 × 678 from the Home Screen
+     closed, sideways   594 × 368            (short: compact day header, slim dock)
+     open, upright      669 × 867            (wide collage)
+     open, sideways     951 × 585            (each day in two halves, split at the fold)
+     open, side by side 385 × 571 each
+   This block is the closed screen at full width: the poster is tightened so the
+   first row of day signs shows without scrolling. */
+@media (min-width: 441px) and (max-width: 540px) {
+  :root { --gut: 22px; --dock: 62px; }
+  .ax-hero { padding-top: 28px; } .ax-hero__art { margin-top: 8px; }
+ 
+ 
+  .ax-dock__sign { width: 50px; } .ax-dock .ax-burst { left: -9px; }
+  .ax-tiles > span { min-height: 116px; } .ax-day__head { padding-top: 28px; }
+}
+@media (min-width: 541px) {
+  :root { --gut: 28px; }
+ 
+  .ax-facts > div { grid-template-columns: 130px 1fr; } .ax-dock__sign { width: 52px; } .ax-dock .ax-burst { left: -8px; }
+  .ax-tiles > span { min-height: 170px; } .ax-tiles__sign { transform: rotate(-6deg) scale(1.3); }
+}
+/* open Duo and tablets up: the whole lockup sits in the clear space left of Big Tex */
+@media (min-width: 560px) {
+  .ax-hero { width: calc(100% + var(--rail)); } .ax-hero__art { width: 100%; }
+  .ax-bill { margin-top: -20px; }
+  .ax-bill__stage { height: 70cqw; }
+  .ax-bill__sign { gap: .6cqw; } .ax-bill .d-wed b { max-width: none; } .ax-bill__sign b { font-size: 3.7cqw; } .ax-bill__day { font-size: max(14px, 2cqw); } .ax-bill__key { font-size: max(13px, 1.55cqw); } .ax-bill__go { width: 3.4cqw; height: 1.6cqw; }
+  .ax-bill .d-mon { --x: 3cqw; --y: 0cqw; --w: 32cqw; --h: 22cqw;  } .ax-bill .d-tue { --x: 33.5cqw; --y: 3cqw; --w: 33cqw; --h: 20cqw;  } .ax-bill .d-wed { --x: 67cqw; --y: 15.5cqw; --w: 32cqw; --h: 21cqw;  }
+  .ax-bill .d-thu { --x: 0cqw; --y: 16cqw; --w: 40cqw; --h: 40cqw;  } .ax-bill .d-fri { --x: 35cqw; --y: 37cqw; --w: 33cqw; --h: 22cqw;  } .ax-bill .d-sat { --x: 67cqw; --y: 48.5cqw; --w: 30cqw; --h: 20cqw;  }
+  .ax-cut--silos { --x: 69cqw; --y: -1cqw; --w: 28cqw; --r: 2deg; } .ax-cut--bucees { --x: 51.5cqw; --y: 20.5cqw; --w: 13.5cqw; --r: 5deg; z-index: 6; } .ax-bill .d-thu { z-index: 4; } .ax-cut--cow { --x: 33cqw; --y: 29.8cqw; --w: 30.6cqw; --r: -3deg; z-index: 5; clip-path: polygon(0 0, 100% 0, 100% 54%, 0 60%); } .ax-cut--flag { --x: 72cqw; --y: 33cqw; --w: 23cqw; z-index: 4; }
+  .ax-bill__star.s1 { --x: 96cqw; --y: 39cqw; --w: 3cqw;  } .ax-bill__star.s2 { --x: 0cqw; --y: 19cqw; --w: 3.5cqw;  } .ax-bill__star.s3 { --x: 29cqw; --y: 55cqw; --w: 3.5cqw;  } .ax-bill__star.s4 { --x: 68.5cqw; --y: 43cqw; --w: 2.6cqw;  }
+  .ax-mark { position: absolute; left: 4.5%; top: 0; width: 44%; height: auto; margin: 0; }
+  .ax-mark__texas { left: 0; top: 15cqw; width: 45cqw; font-size: 11cqw; }
+  .ax-mark__date { left: 49cqw; top: 21.5cqw; width: auto; font-size: 7cqw; }
+}
+/* open Duo upright (669 × 869 under the status bar) and upright tablets: AUSTIN spans
+   the page and the collage is enlarged, so the poster fills the screen */
+@media (min-width: 600px) and (max-width: 1023px) and (max-aspect-ratio: 4/5) {
+  .ax-hero { padding-top: 30px; }
+  .ax-mark { position: relative; left: auto; width: auto; margin-inline: var(--gut); height: calc((100cqw - 2 * var(--gut)) * .245); }
+  .ax-mark__texas { left: -1%; top: 17.5cqw; width: 40cqw; padding: 2.7cqw 0 2.5cqw; font-size: 10cqw; }
+  .ax-mark__date { left: 0; top: 35.5cqw; width: 39cqw; font-size: 5.6cqw; }
+  .ax-bill { margin-top: -26px; padding-bottom: 0; } .ax-bill__stage { height: 73cqw; }
+  .ax-bill__sign b { font-size: 4.1cqw; } .ax-bill__day { font-size: 2.3cqw; } .ax-bill__key { font-size: max(13px, 1.95cqw); } .ax-bill__go { width: 4cqw; height: 1.9cqw; }
+  .ax-bill .d-mon { --x: 1cqw; --y: 0cqw; --w: 36cqw; --h: 24.5cqw; } .ax-bill .d-tue { --x: 33.5cqw; --y: 3cqw; --w: 35cqw; --h: 22cqw; } .ax-bill .d-wed { --x: 65.5cqw; --y: 15.5cqw; --w: 34cqw; --h: 21.5cqw; } .ax-bill .d-wed b { font-size: 3.7cqw; }
+  .ax-bill .d-thu { --x: -3cqw; --y: 18cqw; --w: 45cqw; --h: 45cqw; } .ax-bill .d-fri { --x: 35cqw; --y: 38.5cqw; --w: 35cqw; --h: 25cqw; } .ax-bill .d-sat { --x: 66cqw; --y: 49cqw; --w: 32.5cqw; --h: 21.5cqw; }
+  .ax-cut--silos { --x: 67.5cqw; --y: -1cqw; --w: 30cqw; } .ax-cut--bucees { --x: 52.8cqw; --y: 22.5cqw; --w: 14cqw; } .ax-cut--cow { --x: 34cqw; --y: 31cqw; --w: 30.6cqw; } .ax-cut--flag { --x: 70.5cqw; --y: 33.5cqw; --w: 26cqw; }
+  .ax-bill__star.s1 { --x: 96cqw; --y: 42cqw; } .ax-bill__star.s3 { --x: 31cqw; --y: 61cqw; --w: 4.5cqw; } .ax-bill__star.s4 { --x: 7cqw; --y: 64cqw; --w: 3.5cqw; }
+}
+/* open Duo sideways and desktops: the day's overview stays put on the left half,
+   the program runs on the right. The gap is centred, so it lands on the fold. */
+@media (min-width: 900px) and (min-height: 501px) {
+  .ax-day__cols { max-width: 1160px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 64px; align-items: start; }
+  .ax-day__side { position: sticky; top: var(--safe-t); padding-bottom: 20px; }
+  .ax-day__main { padding-top: 32px; } .ax-day__main .ax-part:first-child { margin-top: 0; }
+}
+@media (min-width: 900px) and (min-height: 501px) and (max-height: 700px) {
+  .ax-tiles > span { min-height: 128px; } .ax-tiles__sign { transform: rotate(-6deg); }
+}
+/* any phone on its side */
+@media (min-width: 541px) and (max-width: 999px) and (max-height: 500px) {
+  :root { --dock: 54px; }
+  .ax-hero { padding-top: 24px; }
+  .ax-day__head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 16px; align-items: center; padding-top: 24px; }
+  .ax-day__head h2 { container-type: inline-size; }
+  .ax-tiles { margin: 0; } .ax-tiles > span { min-height: 92px; } .ax-tiles__sign { transform: rotate(-6deg) scale(.8); } .ax-tiles__title { padding: 8px 14px; font-size: 1.4rem; }
+  .ax-dock__sign { height: 38px; } .ax-dock__a.is-on .ax-dock__sign { transform: translateY(-7px) rotate(-5deg) scale(1.12); }
+}
+@media (min-width: 1000px) {
+  .ax-hero { padding-top: 56px; }
+  #home > .ax-col { max-width: 1040px; }
+ 
+}
+
+/* 13 -------------------------------------------------------------- motion */
+.ax-day:not(.is-off) .ax-tiles__sign { animation: ax-swing .5s cubic-bezier(.3,1.4,.5,1); transform-origin: 50% 0; }
+@keyframes ax-swing { from { transform: rotate(14deg); } }
+@media (prefers-reduced-motion: reduce) {
+  #aus-agenda *, #aus-agenda *::before, #aus-agenda *::after { transition: none !important; animation: none !important; }
+}
+
+/* 14 --------------------------------------------------------------- print */
+@media print {
+  body::before { display: none; } html { background: none; }
+  .ax-day__cols { display: block; max-width: none; } .ax-day__side { position: static; }
+  @page { margin: 14mm; }
+  #aus-agenda { background: none; padding: 0; --t-body: 9.5pt; --t-small: 8.5pt; --t-label: 8pt; --gut: 0px; }
+  .ax-view.is-off { display: block; }
+  #aus-agenda * { transition: none !important; animation: none !important; }
+  .ax-fold__clip { display: block !important; visibility: visible !important; } .ax-fold__in { overflow: visible !important; }
+  .ax-day { break-before: page; } .ax-hero { max-width: 150mm; } .ax-day .ax-slab { font-size: 30pt; }
+  .ax-stop, .ax-route, .ax-ticket { break-inside: avoid; }
+  .ax-stop, .ax-route { margin: 0 !important; padding: 6px 0 !important; border: 0; border-top: 1px solid var(--navy); }
+  .ax-stop__sign, .ax-ticket, .is-hold { padding: 0 !important; min-height: 0 !important; clip-path: none !important; -webkit-mask: none; mask: none; background: none !important; display: block !important; text-align: left !important; }
+  #aus-agenda .ax-stop__sign, #aus-agenda .ax-stop__sign *, .ax-ticket * { color: var(--navy) !important; transform: none !important; }
+  .ax-stop h4, .ax-route h4 { font-size: 12pt !important; margin: 2px 0 !important; } .ax-part { margin: 12px 0 4px; }
+  .ax-facts > div { padding: 2px 0; } .ax-link, .ax-stops a, .ax-tel { min-height: 0; margin: 0; }
+  .ax-day h2::after { content: attr(aria-label); display: block; margin-top: 6px; font: 400 13pt/1.1 var(--goth); color: var(--navy); }
+  .ax-stops li::before { bottom: 0; width: 12px; height: 12px; } .ax-stops li::after { display: none; } .ax-route__top span { margin-left: 0; }
+  .ax-late { background: none; padding: 0; } .ax-late::before { content: "If you’re running late"; font-weight: 800; }
+  #aus-agenda :is(.ax-dock, .ax-bill, .ax-cut, .ax-next, .ax-turn) { display: none !important; }
+  .ax-route { padding: 6px 12px !important; } .ax-route__tag { margin-left: -12px !important; }
+}
